@@ -1,0 +1,5 @@
+# Fichiers exclus du zip du plugin (git archive, voir .github/workflows/release.yml)
+.github/ export-ignore
+tools/ export-ignore
+.gitignore export-ignore
+.gitattributes export-ignore

@@ -1,0 +1,36 @@
+# Pour chaque tag de version (v1.8, v2.0…) : construit itf_edit.zip, installable
+# dans QGIS (Extensions > Installer depuis un ZIP), et le publie dans une release.
+# Lien stable vers la dernière version :
+#   https://github.com/MatteoCasto/plugin_qgis_itf_edit/releases/latest/download/itf_edit.zip
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Construire le zip du plugin
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir build
+          # fichiers du dépôt sans ceux marqués export-ignore (.gitattributes)
+          git archive --prefix=itf_edit/ HEAD | tar -x -C build
+          # la version du zip est celle du tag
+          sed -i "s/^version=.*/version=${VERSION}/" build/itf_edit/metadata.txt
+          grep -q "^version=${VERSION}$" build/itf_edit/metadata.txt
+          (cd build && zip -r -X ../itf_edit.zip itf_edit)
+          unzip -l itf_edit.zip
+
+      - name: Publier la release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: itf_edit.zip
+          generate_release_notes: true
