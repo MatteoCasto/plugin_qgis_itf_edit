@@ -1,9 +1,7 @@
 __pycache__/
 *.pyc
-# données de test (ITF/ILI) : hors dépôt
+# données de test (ITF) : hors dépôt ; les modèles .ili sont versionnés
 *.itf
 *.ITF
-*.ili
-*.ILI
 *_modif.itf
 *.zip
