@@ -1,0 +1,11 @@
+[general]
+name=ITF Edit
+qgisMinimumVersion=3.22
+description=Ouvre un ITF INTERLIS 1 avec son modèle (.ili) : un groupe par topic, une couche par table, un champ par attribut. Édition et réécriture ciblée de l'ITF.
+about=Outil pédagogique pour explorer et modifier un ITF. À l'ouverture, le modèle INTERLIS 1 (.ili) est obligatoire. Un groupe par topic, une couche par table de l'ITF (points, lignes ou sans géométrie), nommée comme la table ; un champ par attribut du modèle (énumérations en liste de valeurs, l'ITF garde le code), tid et ligne_itf (n° de la ligne OBJE). Modification des géométries (arcs conservés) et des attributs, suppression d'objets ; seules les lignes modifiées sont réécrites, le reste est recopié octet pour octet. Contrôle des nœuds (INVALID_NODE, extrémités libres) avant écriture.
+version=1.7
+author=ITF Edit
+email=none@example.com
+category=Vector
+experimental=False
+icon=icon.png

@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+# données de test (ITF/ILI) : hors dépôt
+*.itf
+*.ITF
+*.ili
+*.ILI
+*_modif.itf
+*.zip
