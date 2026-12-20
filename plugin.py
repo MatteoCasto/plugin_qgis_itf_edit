@@ -206,6 +206,16 @@ def make_layer(kind, name, crs, lay, main):
                                          QgsEditorWidgetSetup('ValueMap', {'map': vm}))
     for n in (F_REC, F_GEO):   # internes : cachés
         lyr.setEditorWidgetSetup(flds.indexFromName(n), QgsEditorWidgetSetup('Hidden', {}))
+    # « Hidden » ne cache que dans le formulaire : cacher aussi les colonnes
+    # dans la table attributaire
+    tc = lyr.attributeTableConfig()
+    tc.update(flds)
+    cols = tc.columns()
+    for c in cols:
+        if c.name in (F_REC, F_GEO):
+            c.hidden = True
+    tc.setColumns(cols)
+    lyr.setAttributeTableConfig(tc)
     return lyr
 
 
