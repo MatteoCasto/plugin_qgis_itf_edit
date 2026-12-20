@@ -125,11 +125,22 @@ def _set_selection(lyr, sym):
         QgsProject.instance().setSelectionColor(QColor(255, 140, 0))
 
 
-def style_layer(lyr, topic, centroid):
+MAJ_DASH = '2;1'             # traitillé des mises à jour : tiret;espace en mm
+
+
+def _is_maj(table):
+    """Table de mise à jour (Mise_a_jourCS, MiseAJourBF…), dans tout topic."""
+    return (table or '').replace('_', '').lower().startswith('miseajour')
+
+
+def style_layer(lyr, topic, centroid, table=''):
     col, w = _topic_style(topic)
     if lyr.customProperty(P_KIND) == 'line':
-        lyr.setRenderer(QgsSingleSymbolRenderer(
-            QgsLineSymbol.createSimple({'color': col, 'width': str(w)})))
+        props = {'color': col, 'width': str(w)}
+        if _is_maj(table):   # périmètres de mise à jour : même couleur, traitillé
+            props.update({'capstyle': 'flat', 'use_custom_dash': '1',
+                          'customdash': MAJ_DASH, 'customdash_unit': 'MM'})
+        lyr.setRenderer(QgsSingleSymbolRenderer(QgsLineSymbol.createSimple(props)))
         _set_selection(lyr, QgsLineSymbol.createSimple({'color': SEL_COLOR, 'width': '1.2'}))
     elif lyr.customProperty(P_KIND) == 'point':
         if centroid:   # centroïde d'une AREA : croix
@@ -701,11 +712,19 @@ class ItfEditPlugin(object):
                              (P_MAIN, '1' if main else '0')):
                     lyr.setCustomProperty(k, v)
                 s = lay.slot(gname) if kind == 'point' else None
-                style_layer(lyr, topic, bool(s and s.centroid))
+                style_layer(lyr, topic, bool(s and s.centroid), table)
                 prj.addMapLayer(lyr, False)
                 groups[topic].addLayer(lyr)
                 layers.append(lyr)
         fill_layers(layers, doc)
+        for lyr in layers:
+            node = root.findLayer(lyr.id())
+            if node is None:
+                continue
+            # « Afficher le nombre d'entités » natif de QGIS (aussi [0] si vide)
+            node.setCustomProperty('showFeatureCount', True)
+            if lyr.featureCount() == 0:
+                node.setItemVisibilityChecked(False)   # table vide : décochée
         for g in groups.values():
             g.setExpanded(False)
         if layers:
